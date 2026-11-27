@@ -1,0 +1,37 @@
+
+name: Create Petromax 3D Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          python -m pip install edge-tts
+
+      - name: Generate video
+  run: |
+    mkdir -p scripts
+    cp narration.txt scripts/narration.txt
+    cp create_3d_scene.py scripts/create_3d_scene.py
+    python make_video.py
+
+      - name: Upload finished MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: timbol-petromax-60s
+          path: output/petromax_60s.mp4
+          retention-days: 7
